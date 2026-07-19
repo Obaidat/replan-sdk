@@ -1,12 +1,9 @@
 package com.replan.model;
 
-import com.replan.model.enums.AiEligibility;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 @Entity
 @Table(name = "ai_assessments")
@@ -20,10 +17,6 @@ public class AiAssessment {
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "case_id", nullable = false, unique = true)
     private LoanCase loanCase;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private AiEligibility eligibility;
 
     @Column(name = "confidence_score")
     private Integer confidenceScore;

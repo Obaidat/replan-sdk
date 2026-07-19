@@ -194,7 +194,7 @@ public class DataLoader implements CommandLineRunner {
                 doc("Salary Certificate", "SALARY", DocumentStatus.VERIFIED),
                 doc("Bank Statement (6 months)", "BANK", DocumentStatus.PENDING),
                 doc("Business Loss Evidence", "SUPPORTING", DocumentStatus.REJECTED)));
-        addAiAssessment(case1, AiEligibility.ELIGIBLE, 91,
+        addAiAssessment(case1, 91,
                 "Stable employment history",
                 "Business instability risk");
         addCreditReport(case1, 680, bd("42.5"), 3, 2);
@@ -204,7 +204,7 @@ public class DataLoader implements CommandLineRunner {
                         "Documents verified. Ready for decision."));
         caseRepository.save(case1);
 
-        LoanCase case2 = buildCase("APP-2024-0002", c2, l2, omar, CaseStatus.SUBMITTED, CasePriority.MEDIUM,
+        LoanCase case2 = buildCase("APP-2024-0002", c2, l2, omar, CaseStatus.UNDER_REVIEW, CasePriority.MEDIUM,
                 null);
         addRestructuringOrder(case2, bd("450"), 72, HardshipType.SALARY_REDUCTION,
                 "My salary was reduced by 25% due to company restructuring. The current installment now exceeds 40% of my take-home pay.");
@@ -212,7 +212,7 @@ public class DataLoader implements CommandLineRunner {
                 doc("National ID", "ID", DocumentStatus.VERIFIED),
                 doc("Salary Certificate", "SALARY", DocumentStatus.PENDING),
                 doc("Employer Letter", "SUPPORTING", DocumentStatus.PENDING)));
-        addAiAssessment(case2, AiEligibility.ELIGIBLE, 78,
+        addAiAssessment(case2, 78,
                 "Good payment history before hardship",
                 "Short employment history at current employer");
         addCreditReport(case2, 710, bd("38.2"), 1, 1);
@@ -229,7 +229,7 @@ public class DataLoader implements CommandLineRunner {
                 doc("Financial Statements 2023", "FINANCIAL", DocumentStatus.VERIFIED),
                 doc("Bank Statement (12 months)", "BANK", DocumentStatus.VERIFIED),
                 doc("Trade License", "BUSINESS", DocumentStatus.PENDING)));
-        addAiAssessment(case3, AiEligibility.REVIEW_NEEDED, 55,
+        addAiAssessment(case3, 55,
                 "Long credit history",
                 "Business revenue significantly down");
         addCreditReport(case3, 640, bd("58.3"), 5, 3);
@@ -246,7 +246,7 @@ public class DataLoader implements CommandLineRunner {
                 doc("National ID", "ID", DocumentStatus.VERIFIED),
                 doc("Medical Reports", "MEDICAL", DocumentStatus.PENDING),
                 doc("Medical Bills", "SUPPORTING", DocumentStatus.REJECTED)));
-        addAiAssessment(case4, AiEligibility.REVIEW_NEEDED, 62,
+        addAiAssessment(case4, 62,
                 "Medical hardship legitimate",
                 "Insufficient documentation");
         addCreditReport(case4, 695, bd("31.4"), 2, 1);
@@ -264,7 +264,7 @@ public class DataLoader implements CommandLineRunner {
                 doc("Business Registration", "BUSINESS", DocumentStatus.VERIFIED),
                 doc("Tax Returns 2022-2023", "TAX", DocumentStatus.VERIFIED),
                 doc("Bank Statement (12 months)", "BANK", DocumentStatus.PENDING)));
-        addAiAssessment(case5, AiEligibility.INELIGIBLE, 38,
+        addAiAssessment(case5, 38,
                 "Business registered and active",
                 "Severe income drop");
         addCreditReport(case5, 590, bd("67.8"), 7, 4);
@@ -273,7 +273,7 @@ public class DataLoader implements CommandLineRunner {
                         "Requested additional income proof."));
         caseRepository.save(case5);
 
-        LoanCase case6 = buildCase("APP-2024-0006", c6, l6, dana, CaseStatus.SUBMITTED, CasePriority.MEDIUM,
+        LoanCase case6 = buildCase("APP-2024-0006", c6, l6, dana, CaseStatus.UNDER_REVIEW, CasePriority.MEDIUM,
                 null);
         addRestructuringOrder(case6, bd("280"), 60, HardshipType.JOB_LOSS,
                 "I was recently made redundant from my position. I am actively seeking employment but currently have no stable income. I need a payment deferral until I find a new job.");
@@ -281,7 +281,7 @@ public class DataLoader implements CommandLineRunner {
                 doc("National ID", "ID", DocumentStatus.VERIFIED),
                 doc("Termination Letter", "SUPPORTING", DocumentStatus.VERIFIED),
                 doc("UNRWA Certificate", "SUPPORTING", DocumentStatus.PENDING)));
-        addAiAssessment(case6, AiEligibility.ELIGIBLE, 83,
+        addAiAssessment(case6, 83,
                 "Documented job loss",
                 "No current income");
         addCreditReport(case6, 730, bd("28.9"), 0, 1);
@@ -296,7 +296,7 @@ public class DataLoader implements CommandLineRunner {
                 doc("National ID", "ID", DocumentStatus.VERIFIED),
                 doc("Pension Projection Letter", "SUPPORTING", DocumentStatus.VERIFIED),
                 doc("Bank Statement (6 months)", "BANK", DocumentStatus.VERIFIED)));
-        addAiAssessment(case7, AiEligibility.ELIGIBLE, 88,
+        addAiAssessment(case7, 88,
                 "Long customer relationship",
                 "Approaching retirement age");
         addCreditReport(case7, 760, bd("24.1"), 0, 1);
@@ -308,7 +308,7 @@ public class DataLoader implements CommandLineRunner {
         // ── History Cases (5) ──────────────────────────────────────────────────
         LoanCase hcase1 = buildCase("APP-2023-0088", c8, l8, sara, CaseStatus.REJECTED, CasePriority.HIGH, null);
         addRestructuringOrder(hcase1, bd("600"), 72, HardshipType.BUSINESS_LOSS, "Business revenue dropped.");
-        addAiAssessment(hcase1, AiEligibility.INELIGIBLE, 31,
+        addAiAssessment(hcase1, 31,
                 null, "Severe debt burden");
         addCreditReport(hcase1, 520, bd("78.5"), 12, 6);
         caseRepository.save(hcase1);
@@ -320,7 +320,7 @@ public class DataLoader implements CommandLineRunner {
 
         LoanCase hcase2 = buildCase("APP-2023-0091", c9, l9, omar, CaseStatus.APPROVED, CasePriority.MEDIUM, null);
         addRestructuringOrder(hcase2, bd("420"), 84, HardshipType.MEDICAL_EXPENSES, "Chronic illness expenses.");
-        addAiAssessment(hcase2, AiEligibility.ELIGIBLE, 87,
+        addAiAssessment(hcase2, 87,
                 "Medical hardship documented", "Long recovery timeline");
         addCreditReport(hcase2, 720, bd("33.2"), 1, 2);
         caseRepository.save(hcase2);
@@ -332,7 +332,7 @@ public class DataLoader implements CommandLineRunner {
 
         LoanCase hcase3 = buildCase("APP-2023-0095", c10, l10, dana, CaseStatus.APPROVED, CasePriority.HIGH, null);
         addRestructuringOrder(hcase3, bd("1800"), 84, HardshipType.BUSINESS_LOSS, "Market downturn affecting business.");
-        addAiAssessment(hcase3, AiEligibility.ELIGIBLE, 74,
+        addAiAssessment(hcase3, 74,
                 "Strong business fundamentals", "Current revenue decline");
         addCreditReport(hcase3, 695, bd("48.7"), 3, 3);
         caseRepository.save(hcase3);
@@ -344,7 +344,7 @@ public class DataLoader implements CommandLineRunner {
 
         LoanCase hcase4 = buildCase("APP-2023-0102", c11, l11, omar, CaseStatus.REJECTED, CasePriority.LOW, null);
         addRestructuringOrder(hcase4, bd("300"), 60, HardshipType.HIGH_COST_OF_LIVING, "Rising living costs.");
-        addAiAssessment(hcase4, AiEligibility.INELIGIBLE, 44,
+        addAiAssessment(hcase4, 44,
                 null, "Hardship not sufficiently documented");
         addCreditReport(hcase4, 660, bd("51.3"), 4, 2);
         caseRepository.save(hcase4);
@@ -356,7 +356,7 @@ public class DataLoader implements CommandLineRunner {
 
         LoanCase hcase5 = buildCase("APP-2023-0110", c12, l12, sara, CaseStatus.APPROVED, CasePriority.HIGH, null);
         addRestructuringOrder(hcase5, bd("3200"), 84, HardshipType.BUSINESS_LOSS, "Major client contracts lost.");
-        addAiAssessment(hcase5, AiEligibility.ELIGIBLE, 82,
+        addAiAssessment(hcase5, 82,
                 "Established business",
                 "High loan balance");
         addCreditReport(hcase5, 710, bd("45.2"), 2, 4);
@@ -404,11 +404,10 @@ public class DataLoader implements CommandLineRunner {
         return Document.builder().docName(name).docType(type).status(status).build();
     }
 
-    private void addAiAssessment(LoanCase c, AiEligibility eligibility, int confidence,
+    private void addAiAssessment(LoanCase c, int confidence,
                                   String reason, String risk) {
         AiAssessment ai = AiAssessment.builder()
                 .loanCase(c)
-                .eligibility(eligibility)
                 .confidenceScore(confidence)
                 .keyReason(reason)
                 .potentialRisk(risk)

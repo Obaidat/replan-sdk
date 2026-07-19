@@ -1,7 +1,8 @@
 package com.replan.service;
 
 import com.replan.dto.request.LoginRequest;
-import com.replan.dto.response.AuthResponse;
+import com.replan.dto.response.AuthLoginResponse;
+import com.replan.dto.response.AuthLogoutResponse;
 import com.replan.dto.response.EmployeeResponse;
 import com.replan.model.Employee;
 import com.replan.repository.EmployeeRepository;
@@ -19,7 +20,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthResponse login(LoginRequest request) {
+    public AuthLoginResponse login(LoginRequest request) {
         Employee employee = employeeRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 
@@ -28,9 +29,15 @@ public class AuthService {
         }
 
         String token = jwtService.generateToken(employee.getEmail(), employee.getId());
-        return AuthResponse.builder()
+        return AuthLoginResponse.builder()
                 .token(token)
                 .employee(EmployeeResponse.from(employee))
+                .build();
+    }
+
+    public AuthLogoutResponse logout() {
+        return AuthLogoutResponse.builder()
+                .message("Logged out successfully")
                 .build();
     }
 }
