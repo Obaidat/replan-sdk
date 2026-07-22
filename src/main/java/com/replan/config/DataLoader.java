@@ -60,6 +60,11 @@ public class DataLoader implements CommandLineRunner {
                 .phone("+962 78 345 6789").branch("Amman Main Branch")
                 .jobTitle("Committee Head").role(Role.COMMITTEE_HEAD).build());
 
+        Employee anas = employeeRepository.save(Employee.builder()
+                .fullName("anas malkawi").email("anaskefah04@gmail.com").password(pw)
+                .phone("+962 79 123 4567").branch("Amman Main Branch")
+                .jobTitle("Senior Credit Officer").role(Role.OFFICER).build());
+
         // ── Customers ──────────────────────────────────────────────────────────
         Customer c1 = customerRepository.save(Customer.builder()
                 .fullName("Ahmed Ali Al-Khatib").nationalId("9871234567")

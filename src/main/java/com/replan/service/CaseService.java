@@ -33,7 +33,7 @@ public class CaseService {
     private final EmployeeRepository employeeRepository;
 
     private static final List<CaseStatus> ACTIVE_STATUSES = List.of(
-            CaseStatus.SUBMITTED, CaseStatus.UNDER_REVIEW, CaseStatus.NEED_MORE_INFORMATION);
+            CaseStatus.UNDER_REVIEW, CaseStatus.NEED_MORE_INFORMATION);
 
     @Transactional(readOnly = true)
     public CaseStatsResponse getStats() {

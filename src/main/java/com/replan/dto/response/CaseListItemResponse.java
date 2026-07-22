@@ -38,7 +38,6 @@ public class CaseListItemResponse {
                 .remainingBalance(c.getLoan().getRemainingBalance())
                 .requestedInstallment(ro != null ? ro.getRequestedInstallment() : null)
                 .aiConfidence(ai != null ? ai.getConfidenceScore() : null)
-                .aiEligibility(ai != null ? ai.getEligibility().name() : null)
                 .createdAt(c.getCreatedAt())
                 .updatedAt(c.getUpdatedAt())
                 .build();

@@ -21,7 +21,6 @@ public class AiAssessmentResponse {
         if (a == null) return null;
         return AiAssessmentResponse.builder()
                 .id(a.getId())
-                .eligibility(a.getEligibility().name())
                 .confidenceScore(a.getConfidenceScore())
                 .keyReason(a.getKeyReason())
                 .potentialRisk(a.getPotentialRisk())
