@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens mirrored 1:1 from the Flutter source of truth:
+ *   core/theme/app_colors.dart
+ *   core/theme/app_text_styles.dart
+ *   core/theme/app_theme.dart (radius = 10)
+ * This is a reproduction, not a redesign -- every value below must match
+ * the Flutter constant it replaces exactly.
+ */
+@theme {
+  /* Surfaces */
+  --color-background: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+  --color-divider: #f0f1f3;
+
+  /* Brand / primary action */
+  --color-primary: #111111;
+  --color-on-primary: #ffffff;
+
+  /* Accent */
+  --color-accent: #2563eb;
+
+  /* Text */
+  --color-text-primary: #111827;
+  --color-text-secondary: #6b7280;
+  --color-text-muted: #9ca3af;
+
+  /* Status semantics */
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --color-neutral: #6b7280;
+  --color-neutral-bg: #f3f4f6;
+
+  /* Restructuring type chip colors */
+  --color-restructure-fastpay: #6b7280;
+  --color-restructure-easypay: #d69e2e;
+
+  --radius-app: 10px;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}

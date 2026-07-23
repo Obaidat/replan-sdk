@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: replan-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    region: oregon
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: "8080"
+      # Set these in the Render dashboard (Environment tab) — not committed
+      # here since they're secrets/connection details specific to your DB
+      # and AWS account.
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_S3_BUCKET
+        sync: false
+
+# Optional: uncomment to have Render provision and manage a Postgres
+# instance, then set SPRING_DATASOURCE_URL/USERNAME/PASSWORD in the
+# dashboard (or point DataSourceConfig at ${DATABASE_URL} from the database
+# block below via a `fromDatabase` env var reference) instead of an
+# external database.
+#
+# databases:
+#   - name: replan-db
+#     plan: starter
+#     databaseName: replan
+#     user: replan
