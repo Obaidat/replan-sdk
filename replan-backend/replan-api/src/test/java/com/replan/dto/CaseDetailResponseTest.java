@@ -39,7 +39,7 @@ class CaseDetailResponseTest {
                 .id(1L).accountNumber("ACC-1").loanType(LoanType.PERSONAL)
                 .originalAmount(new BigDecimal("5000")).remainingBalance(new BigDecimal("4000"))
                 .currentInstallment(new BigDecimal("100")).interestRate(new BigDecimal("5.0"))
-                .termMonths(36).status(LoanStatus.ACTIVE).build();
+                .termMonths(36).build();
 
         LoanCase loanCase = LoanCase.builder()
                 .id(1L).applicationNumber("APP-0001").customer(customer).loan(loan)

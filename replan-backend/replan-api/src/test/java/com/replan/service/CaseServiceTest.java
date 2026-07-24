@@ -19,6 +19,7 @@ import com.replan.loan.repository.*;
 import com.replan.employee.repository.*;
 import com.replan.cases.service.CaseService;
 import com.replan.cases.service.DocumentUrlService;
+import com.replan.loan.service.LoanEligibilityService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,6 +45,7 @@ class CaseServiceTest {
     @Mock private EmployeeRepository employeeRepository;
     @Mock private RestructuringScenarioRepository scenarioRepository;
     @Mock private DocumentUrlService documentUrlService;
+    @Mock private LoanEligibilityService loanEligibilityService;
 
     @InjectMocks
     private CaseService caseService;
@@ -57,8 +59,7 @@ class CaseServiceTest {
     @BeforeEach
     void setUp() {
         Customer customer = Customer.builder().id(1L).fullName("Test Customer").build();
-        Loan loan = Loan.builder().id(1L).accountNumber("LN-TEST-001").loanType(LoanType.PERSONAL)
-                .status(LoanStatus.ACTIVE).build();
+        Loan loan = Loan.builder().id(1L).accountNumber("LN-TEST-001").loanType(LoanType.PERSONAL).build();
 
         officer = Employee.builder().id(1L).fullName("Sara Masri").email("sara@bankjo.com")
                 .role(Role.OFFICER).build();

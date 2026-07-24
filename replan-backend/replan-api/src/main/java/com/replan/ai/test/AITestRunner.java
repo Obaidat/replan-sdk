@@ -91,7 +91,7 @@ public class AITestRunner implements CommandLineRunner {
                 .termMonths(60)
                 .loanStartDate(LocalDate.parse("2023-06-01"))
                 .loanMaturityDate(LocalDate.parse("2028-06-01"))
-                .loanStatus(LoanStatus.ACTIVE)
+                .loanStatus(LoanStatus.under_review.name())
                 .build();
 
         RestructuringRequestDto restructuring = RestructuringRequestDto.builder()

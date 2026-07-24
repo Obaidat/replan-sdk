@@ -9,12 +9,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiCasesService } from '../../applications/services/apiCasesService';
 import { CaseStatus, DecisionType } from '../../../constants/enums';
 
-// docs/api.md POST /cases/{id}/decision requires a committeeName, but the
-// Case Review design has no UI to choose one on this page — using the
-// exact sample value from api.md as a placeholder until product/design
-// defines how this should be selected.
-const DEFAULT_COMMITTEE_NAME = 'Committee A';
-
 export const caseQueryKey = (caseId) => ['case', caseId];
 export const caseNotesQueryKey = (caseId) => ['case-notes', caseId];
 
@@ -42,9 +36,11 @@ export function useSubmitDecision(caseId) {
 
   return useMutation({
     mutationFn: async ({ decisionType, requestedInstallment, selectedScenarioId, notes }) => {
+      // committeeName is derived server-side from the authenticated
+      // session (see DecisionRequest / CaseService#submitDecision) and is
+      // not accepted as input here.
       await apiCasesService.submitDecision(caseId, {
         decisionType,
-        committeeName: DEFAULT_COMMITTEE_NAME,
         requestedInstallment,
         selectedScenarioId,
         notes,

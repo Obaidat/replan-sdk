@@ -20,7 +20,6 @@ import java.time.temporal.ChronoUnit;
 public class MobileLoanService {
 
     private final LoanRepository loanRepository;
-    private final LoanEligibilityService eligibilityService;
 
     @Transactional(readOnly = true)
     public LoanDetailsResponse getLoanDetails(Customer customer, Long loanId) {
@@ -34,7 +33,7 @@ public class MobileLoanService {
         return LoanDetailsResponse.builder()
                 .id(String.valueOf(loan.getId()))
                 .name(LoanDisplayNames.of(loan))
-                .status(eligibilityService.restructuringStatus(loan))
+                .status(loan.getStatus().name())
                 .remainingBalance(loan.getRemainingBalance())
                 .originalLoanAmount(loan.getOriginalAmount())
                 .interestRate(loan.getInterestRate())

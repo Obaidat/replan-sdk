@@ -58,7 +58,9 @@ export default function CaseDetailsPage() {
     const requested = detail.restructuringOrder?.requestedInstallment;
     setRequestedInstallment(requested == null ? '' : String(Math.round(requested)));
     setRequestedInstallmentError(null);
-    const recommended = detail.restructuringScenarios.find((s) => s.recommended);
+    // RestructuringScenarioResponse has no dedicated "recommended" flag —
+    // `feasible` is the closest available signal, see RestructuringScenariosCard.
+    const recommended = detail.restructuringScenarios.find((s) => s.feasible);
     setSelectedScenarioId(recommended ? recommended.id : null);
   }, [detail]);
 

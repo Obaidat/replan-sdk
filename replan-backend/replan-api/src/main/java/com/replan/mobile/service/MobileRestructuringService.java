@@ -1,6 +1,10 @@
 package com.replan.mobile.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.replan.ai.dto.request.*;
+import com.replan.ai.dto.response.AIResponse;
 import com.replan.ai.model.RestructuringScenario;
+import com.replan.ai.service.AIService;
 import com.replan.common.ReferenceNumberGenerator;
 import com.replan.mobile.dto.request.RequestRestructureRequest;
 import com.replan.mobile.dto.response.*;
@@ -20,11 +24,13 @@ import com.replan.cases.enums.HardshipType;
 import com.replan.cases.enums.RestructuringType;
 import com.replan.cases.repository.LoanCaseRepository;
 import com.replan.loan.repository.LoanRepository;
+import com.replan.loan.service.LoanEligibilityService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -47,15 +53,19 @@ public class MobileRestructuringService {
     private final LoanCaseRepository caseRepository;
     private final LoanEligibilityService eligibilityService;
     private final ReferenceNumberGenerator referenceNumberGenerator;
+    private final AIService aiService;
+    private final ObjectMapper objectMapper;
 
     @Transactional
-    public RequestRestructureResponse submitRequest(Customer customer, RequestRestructureRequest request) {
+    public RequestRestructureResponse submitRequest(Customer customer, RequestRestructureRequest request) throws Exception {
+
         Loan loan = loanRepository.findById(request.getLoanId())
                 .orElseThrow(() -> new ResourceNotFoundException("Loan", request.getLoanId()));
 
         if (!loan.getCustomer().getId().equals(customer.getId())) {
             throw new MobileForbiddenException("This loan does not belong to the authenticated customer.");
         }
+
         if (!eligibilityService.isEligibleForRestructuring(loan)) {
             throw new MobileConflictException(
                     "This loan is not currently eligible for restructuring (already under review or inactive).");
@@ -71,14 +81,12 @@ public class MobileRestructuringService {
                 .priority(com.replan.cases.enums.CasePriority.MEDIUM)
                 .restructuringType(restructuringType)
                 .build();
-        caseRepository.save(loanCase);
-        loanCase.setApplicationNumber(referenceNumberGenerator.forId(REFERENCE_PREFIX, loanCase.getId()));
 
-        // No hardship category or target term is collected by this form
-        // (see RequestRestructureRequest) — seeded with defaults derived
-        // from the loan itself; a committee member edits these during
-        // review (see CaseService#submitDecision), same as manually-opened
-        // cases (see CaseService#addCase).
+        caseRepository.save(loanCase);
+
+        loanCase.setApplicationNumber(referenceNumberGenerator.forId(REFERENCE_PREFIX, loanCase.getId()));
+        eligibilityService.syncFromCaseStatus(loan, loanCase.getStatus());
+
         RestructuringOrder order = RestructuringOrder.builder()
                 .loanCase(loanCase)
                 .requestedInstallment(loan.getCurrentInstallment())
@@ -88,8 +96,89 @@ public class MobileRestructuringService {
                 .hardshipType(HardshipType.OTHER)
                 .reasonText(request.getReasonOfRestructure().trim())
                 .build();
+
         loanCase.setRestructuringOrder(order);
         caseRepository.save(loanCase);
+
+        CustomerDto customerDto = CustomerDto.builder()
+                .id(customer.getId())
+                .name(customer.getFullName())
+                .nationalId(customer.getNationalId())
+                .birthDate(customer.getBirthDate())
+                .employer(customer.getEmployer())
+                .monthlySalary(customer.getMonthlySalary())
+                .netSalary(customer.getNetSalary())
+                .email(customer.getEmail())
+                .phone(customer.getPhone())
+                .build();
+
+        LoanDto loanDto = LoanDto.builder()
+                .id(loan.getId())
+                .accountNumber(loan.getAccountNumber())
+                .loanType(loan.getLoanType())
+                .originalAmount(loan.getOriginalAmount())
+                .remainingBalance(loan.getRemainingBalance())
+                .currentInstallment(loan.getCurrentInstallment())
+                .interestRate(loan.getInterestRate())
+                .termMonths(loan.getTermMonths())
+                .loanStartDate(loan.getStartDate())
+                .loanMaturityDate(loan.getMaturityDate())
+                .loanStatus(loan.getStatus().name())
+                .build();
+
+        RestructuringRequestDto restructuring = RestructuringRequestDto.builder()
+                .reason(order.getReasonText())
+                .type(order.getRestructureType())
+                .build();
+
+        DocumentDto document = DocumentDto.builder()
+                .type("SALARY_STATEMENT")
+                .file("/home/a3baidat/Desktop/Data_Ai/Salary_Statement/mock_data_test_case_7_manager.pdf")
+                .build();
+
+        AIRequest aiRequest = AIRequest.builder()
+                .id(loanCase.getId())
+                .applicationNumber(loanCase.getApplicationNumber())
+                .status(loanCase.getStatus().name())
+                .priority(loanCase.getPriority() != null ? loanCase.getPriority().name() : null)
+                .createdAt(loanCase.getCreatedAt())
+                .updatedAt(loanCase.getUpdatedAt())
+                .customer(customerDto)
+                .loan(loanDto)
+                .restructuringRequest(restructuring)
+                .documents(List.of(document))
+                .build();
+
+        System.out.println("\n================ AI REQUEST ================\n");
+        System.out.println(
+                objectMapper.writerWithDefaultPrettyPrinter()
+                        .writeValueAsString(aiRequest)
+        );
+
+        try {
+
+            AIResponse response = aiService.process(aiRequest);
+
+            System.out.println("\n================ AI RESPONSE ================\n");
+            System.out.println(
+                    objectMapper.writerWithDefaultPrettyPrinter()
+                            .writeValueAsString(response)
+            );
+
+        } catch (org.springframework.web.client.HttpStatusCodeException ex) {
+
+            System.err.println("\n================ AI ERROR ================\n");
+            System.err.println("Status: " + ex.getStatusCode());
+            System.err.println("Response Body:");
+            System.err.println(ex.getResponseBodyAsString());
+
+            throw ex;
+
+        } catch (Exception ex) {
+
+            ex.printStackTrace();
+            throw ex;
+        }
 
         return RequestRestructureResponse.builder()
                 .requestId(loanCase.getApplicationNumber())
@@ -137,6 +226,7 @@ public class MobileRestructuringService {
 
         loanCase.setStatus(CaseStatus.CANCELLED);
         caseRepository.save(loanCase);
+        eligibilityService.syncFromCaseStatus(loanCase.getLoan(), CaseStatus.CANCELLED);
 
         return CancelRestructureResponse.builder()
                 .applicationReference(loanCase.getApplicationNumber())

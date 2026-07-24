@@ -23,6 +23,7 @@ import com.replan.employee.enums.Role;
 import com.replan.cases.repository.*;
 import com.replan.customer.repository.*;
 import com.replan.loan.repository.*;
+import com.replan.loan.service.LoanEligibilityService;
 import com.replan.employee.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -46,6 +47,7 @@ public class CaseService {
     private final RestructuringScenarioRepository scenarioRepository;
     private final DocumentUrlService documentUrlService;
     private final ReferenceNumberGenerator referenceNumberGenerator;
+    private final LoanEligibilityService loanEligibilityService;
 
     private static final List<CaseStatus> ACTIVE_STATUSES = CaseStatus.ACTIVE;
 
@@ -163,6 +165,7 @@ public class CaseService {
         }
 
         caseRepository.save(loanCase);
+        loanEligibilityService.syncFromCaseStatus(loan, loanCase.getStatus());
 
         return CaseDetailResponse.from(
                 loanCase,
@@ -179,6 +182,9 @@ public class CaseService {
         if (request.getPriority() != null) loanCase.setPriority(request.getPriority());
 
         caseRepository.save(loanCase);
+        if (request.getStatus() != null) {
+            loanEligibilityService.syncFromCaseStatus(loanCase.getLoan(), loanCase.getStatus());
+        }
         return CaseDetailResponse.from(loanCase, documentUrlService::resolveFileUrl);
     }
 
@@ -197,6 +203,7 @@ public class CaseService {
             case NEED_MORE_INFORMATION -> CaseStatus.NEED_MORE_INFORMATION;
         };
         loanCase.setStatus(newStatus);
+        loanEligibilityService.syncFromCaseStatus(loanCase.getLoan(), newStatus);
 
         // Persist the (possibly committee-edited) installment from Loan
         // Information against the case's restructuring order.
@@ -330,6 +337,7 @@ public class CaseService {
 
         loanCase.setDecision(null);
         loanCase.setStatus(CaseStatus.UNDER_REVIEW);
+        loanEligibilityService.syncFromCaseStatus(loanCase.getLoan(), CaseStatus.UNDER_REVIEW);
 
         decisionRepository.delete(decision);
         decisionRepository.flush();

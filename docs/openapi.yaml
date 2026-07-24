@@ -1,0 +1,1103 @@
+openapi: 3.0.3
+info:
+  title: RePlan API
+  description: >-
+    Loan Restructuring Decision Support System — case review, restructuring
+    scenarios, and committee decision workflow. Hand-authored companion to the
+    backend's live springdoc output at /v3/api-docs.
+  version: v1
+  contact:
+    name: RePlan Backend Team
+servers:
+  - url: http://localhost:8081
+    description: Local / docker-compose
+security:
+  - bearerAuth: []
+tags:
+  - name: Auth
+    description: Employee authentication
+  - name: Users
+    description: Authenticated employee's own profile
+  - name: Cases
+    description: Case review, decision, and note operations for the committee workflow
+  - name: History
+    description: Decided (approved/rejected) case history
+  - name: AI
+    description: AI evaluation (unconfirmed consumer — see web-api.md)
+  - name: Mobile - Home
+  - name: Mobile - Loans
+  - name: Mobile - Restructuring Requests
+
+paths:
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with email and password, returns a JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthLoginResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Log out the current session (stateless — no token revocation)
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthLogoutResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Get the current employee's profile
+      responses:
+        '200':
+          description: Profile returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmployeeResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Users]
+      summary: Update the current employee's profile (partial; no validation)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProfileRequest' }
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EmployeeResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /cases/stats:
+    get:
+      tags: [Cases]
+      summary: Get open-case counters shown on the cases dashboard
+      responses:
+        '200':
+          description: Stats returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CaseStatsResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /cases:
+    get:
+      tags: [Cases]
+      summary: List active cases (paginated, filterable, sortable)
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: priority, in: query, schema: { $ref: '#/components/schemas/CasePriority' } }
+        - { name: status, in: query, schema: { $ref: '#/components/schemas/CaseStatus' } }
+        - { name: sortBy, in: query, schema: { type: string, enum: [priority, submittedDate, loanAmount] }, description: 'Unknown values fall back to priority' }
+        - { name: sortDescending, in: query, schema: { type: boolean, default: true } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: Paged list of active cases
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PagedResponse'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/CaseListItemResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Cases]
+      summary: Create a new loan case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CaseRequest' }
+      responses:
+        '200':
+          description: Case created successfully
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CaseDetailResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404':
+          description: Customer, Loan or Officer not found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /cases/{id}:
+    get:
+      tags: [Cases]
+      summary: Get full case detail
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: Case detail returned
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CaseDetailResponse' }
+        '404':
+          description: Case not found or not in an active status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Cases]
+      summary: Update case status/priority
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCaseRequest' }
+      responses:
+        '200':
+          description: Case updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CaseDetailResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /cases/{id}/decision:
+    post:
+      tags: [Cases]
+      summary: Submit a committee decision on a case
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionRequest' }
+      responses:
+        '200':
+          description: Decision recorded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionResponse' }
+        '400':
+          description: Validation failed (e.g. missing requestedInstallment)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationErrorResponse' }
+        '404':
+          description: Case or selected scenario not found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Cases]
+      summary: Cancel the committee decision on a case (resets to UNDER_REVIEW)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: Decision cancelled; case returned to UNDER_REVIEW
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CaseDetailResponse' }
+        '400':
+          description: Case has no decision to cancel
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /cases/{id}/notes:
+    get:
+      tags: [Cases]
+      summary: List a case's notes, oldest first
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: Notes returned
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/NoteResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Cases]
+      summary: Add a note to a case
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoteRequest' }
+      responses:
+        '200':
+          description: Note added
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NoteResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /cases/{id}/notes/{noteId}:
+    put:
+      tags: [Cases]
+      summary: Edit an existing note on a case
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: noteId, in: path, required: true, schema: { type: integer, format: int64 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NoteRequest' }
+      responses:
+        '200':
+          description: Note updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NoteResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '404':
+          description: Note not found on this case
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Cases]
+      summary: Delete a note from a case
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 } }
+        - { name: noteId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '204': { description: Note deleted }
+        '404':
+          description: Note not found on this case
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /history:
+    get:
+      tags: [History]
+      summary: List decided cases (approved/rejected)
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: decisionType, in: query, schema: { $ref: '#/components/schemas/DecisionType' } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: pageSize, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        '200':
+          description: Paged history list
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PagedResponse'
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/HistoryItemResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /ai/process:
+    post:
+      tags: [AI]
+      summary: >-
+        Run AI evaluation on a case (document extraction + restructuring
+        scenario generation). No confirmed caller in this codebase — see
+        web-api.md.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AIRequest' }
+      responses:
+        '200':
+          description: AI evaluation result
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AIResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '502':
+          description: AI service unreachable or returned no usable status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /home/dashboard:
+    get:
+      tags: [Mobile - Home]
+      summary: Mobile Home dashboard
+      security: [{ customerIdHeader: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdHeader'
+      responses:
+        '200':
+          description: Dashboard data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HomeDashboardResponse' }
+        '401': { $ref: '#/components/responses/MobileUnauthenticated' }
+
+  /loans/details/{id}:
+    get:
+      tags: [Mobile - Loans]
+      summary: Mobile Loan Details
+      security: [{ customerIdHeader: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, format: int64 }, description: Loan id }
+        - $ref: '#/components/parameters/CustomerIdHeader'
+      responses:
+        '200':
+          description: Loan detail
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoanDetailsResponse' }
+        '401': { $ref: '#/components/responses/MobileUnauthenticated' }
+        '403':
+          description: Loan does not belong to the authenticated customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /requestRestructure:
+    post:
+      tags: [Mobile - Restructuring Requests]
+      summary: Submit a new restructuring request
+      security: [{ customerIdHeader: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RequestRestructureRequest' }
+      responses:
+        '200':
+          description: Request submitted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RequestRestructureResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/MobileUnauthenticated' }
+        '403':
+          description: Loan does not belong to the authenticated customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Loan is not eligible for restructuring
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /trackRestructureRequest:
+    get:
+      tags: [Mobile - Restructuring Requests]
+      summary: Track an existing restructuring request
+      security: [{ customerIdHeader: [] }]
+      parameters:
+        - { name: requestId, in: query, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/CustomerIdHeader'
+      responses:
+        '200':
+          description: Tracking data
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TrackRequestResponse' }
+        '401': { $ref: '#/components/responses/MobileUnauthenticated' }
+        '403':
+          description: Request does not belong to the authenticated customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /cancelRestructure:
+    post:
+      tags: [Mobile - Restructuring Requests]
+      summary: Cancel a restructuring request
+      security: [{ customerIdHeader: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CancelRestructureRequest' }
+      responses:
+        '200':
+          description: Request cancelled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CancelRestructureResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/MobileUnauthenticated' }
+        '403':
+          description: Request does not belong to the authenticated customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Request is not in a cancellable state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /additionalInformation:
+    post:
+      tags: [Mobile - Restructuring Requests]
+      summary: Submit additional information for a request awaiting it
+      security: [{ customerIdHeader: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CustomerIdHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AdditionalInformationRequest' }
+      responses:
+        '200':
+          description: Status transitioned to under_review
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdditionalInformationResponse' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/MobileUnauthenticated' }
+        '403':
+          description: Request does not belong to the authenticated customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Request is not currently awaiting additional information
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /restructureRequests/{requestId}/result:
+    get:
+      tags: [Mobile - Restructuring Requests]
+      summary: Get the final decision result for a request
+      security: [{ customerIdHeader: [] }]
+      parameters:
+        - { name: requestId, in: path, required: true, schema: { type: string } }
+        - $ref: '#/components/parameters/CustomerIdHeader'
+      responses:
+        '200':
+          description: Decision result (approved terms or rejection reason)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RestructureResultResponse' }
+        '401': { $ref: '#/components/responses/MobileUnauthenticated' }
+        '403':
+          description: Request does not belong to the authenticated customer
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Request has not been decided yet
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    customerIdHeader:
+      type: apiKey
+      in: header
+      name: X-Customer-Id
+      description: >-
+        Development-only auth stub, NOT a real security mechanism —
+        trivially spoofable. See authentication.md.
+
+  parameters:
+    CustomerIdHeader:
+      name: X-Customer-Id
+      in: header
+      required: false
+      schema: { type: string }
+      description: Numeric customer id. Missing/invalid → 401.
+
+  responses:
+    BadRequest:
+      description: Bad request (invalid enum value, illegal argument)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    ValidationError:
+      description: Bean Validation failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ValidationErrorResponse' }
+    Unauthorized:
+      description: Missing/invalid JWT, or bad login credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    MobileUnauthenticated:
+      description: Missing, non-numeric, or unknown X-Customer-Id
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        error: { type: string, example: "Invalid email or password" }
+
+    ValidationErrorResponse:
+      type: object
+      properties:
+        error: { type: string, example: "Validation failed" }
+        fields:
+          type: object
+          additionalProperties: { type: string }
+          example: { email: "must not be blank" }
+
+    PagedResponse:
+      type: object
+      properties:
+        items: { type: array, items: {} }
+        total: { type: integer, format: int64 }
+        page: { type: integer, description: 1-based }
+        pageSize: { type: integer }
+        totalPages: { type: integer }
+
+    # ---- Enums ----
+    Role: { type: string, enum: [OFFICER, COMMITTEE_HEAD] }
+    CaseStatus: { type: string, enum: [SUBMITTED, UNDER_REVIEW, NEED_MORE_INFORMATION, APPROVED, REJECTED, CANCELLED] }
+    CasePriority: { type: string, enum: [LOW, MEDIUM, HIGH] }
+    DecisionType: { type: string, enum: [APPROVED, REJECTED, NEED_MORE_INFORMATION] }
+    DocumentStatus: { type: string, enum: [PENDING, VERIFIED, REJECTED] }
+    HardshipType: { type: string, enum: [JOB_LOSS, SALARY_REDUCTION, MEDICAL_EXPENSES, BUSINESS_LOSS, DIVORCE, DEATH_IN_FAMILY, HIGH_COST_OF_LIVING, OTHER] }
+    RestructuringType: { type: string, enum: [FAST_PAY, EASY_PAY] }
+    AccountType: { type: string, enum: [CURRENT, SAVINGS] }
+    LoanType: { type: string, enum: [PERSONAL, BUSINESS, EDUCATION, OTHER] }
+    LoanStatus: { type: string, enum: [ACTIVE, CLOSED, RESTRUCTURED, OTHER] }
+
+    # ---- Auth ----
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, example: "sara.masri@bankjo.com" }
+        password: { type: string, example: "password123" }
+
+    AuthLoginResponse:
+      type: object
+      properties:
+        token: { type: string }
+        employee: { $ref: '#/components/schemas/EmployeeResponse' }
+
+    AuthLogoutResponse:
+      type: object
+      properties:
+        message: { type: string, example: "Logged out successfully" }
+
+    # ---- Users ----
+    EmployeeResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64, example: 1 }
+        fullName: { type: string, example: "Sara Masri" }
+        email: { type: string, example: "sara.masri@bankjo.com" }
+        phone: { type: string, nullable: true, example: "+962 79 123 4567" }
+        branch: { type: string, nullable: true, example: "Amman Main Branch" }
+        jobTitle: { type: string, nullable: true, example: "Senior Credit Officer" }
+        profilePhoto: { type: string, nullable: true }
+        role: { $ref: '#/components/schemas/Role' }
+        createdAt: { type: string, format: date-time }
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        fullName: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+        branch: { type: string, nullable: true }
+        jobTitle: { type: string, nullable: true }
+        profilePhoto: { type: string, nullable: true }
+
+    # ---- Cases ----
+    CaseRequest:
+      type: object
+      required: [customerId, loanId, status, priority]
+      properties:
+        customerId: { type: integer, format: int64 }
+        loanId: { type: integer, format: int64 }
+        assignedOfficerId: { type: integer, format: int64, nullable: true }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        priority: { $ref: '#/components/schemas/CasePriority' }
+        restructuringType: { $ref: '#/components/schemas/RestructuringType' }
+
+    UpdateCaseRequest:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        priority: { $ref: '#/components/schemas/CasePriority' }
+
+    DecisionRequest:
+      type: object
+      required: [decisionType, requestedInstallment]
+      properties:
+        decisionType: { $ref: '#/components/schemas/DecisionType' }
+        notes: { type: string, nullable: true }
+        requestedInstallment: { type: number, format: double, example: 260.00 }
+        selectedScenarioId: { type: integer, format: int64, nullable: true }
+
+    NoteRequest:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string, minLength: 1 }
+
+    CaseDetailResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        applicationNumber: { type: string, example: "APP-2026-000042" }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        priority: { $ref: '#/components/schemas/CasePriority' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        customerId: { type: integer, format: int64 }
+        customerName: { type: string }
+        customerNationalId: { type: string }
+        customerBirthDate: { type: string, format: date, nullable: true }
+        customerEmployer: { type: string, nullable: true }
+        customerMonthlySalary: { type: number, nullable: true }
+        customerNetSalary: { type: number, nullable: true }
+        customerEmail: { type: string, nullable: true }
+        customerPhone: { type: string, nullable: true }
+        loanId: { type: integer, format: int64 }
+        accountNumber: { type: string }
+        loanType: { $ref: '#/components/schemas/LoanType' }
+        originalAmount: { type: number }
+        remainingBalance: { type: number }
+        currentInstallment: { type: number }
+        interestRate: { type: number }
+        termMonths: { type: integer }
+        loanStartDate: { type: string, format: date, nullable: true }
+        loanMaturityDate: { type: string, format: date, nullable: true }
+        loanStatus: { $ref: '#/components/schemas/LoanStatus' }
+        assignedOfficerId: { type: integer, format: int64, nullable: true }
+        assignedOfficerName: { type: string, nullable: true }
+        restructuringOrder: { $ref: '#/components/schemas/RestructuringOrderResponse' }
+        documents:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentResponse' }
+        restructuringScenarios:
+          type: array
+          items: { $ref: '#/components/schemas/RestructuringScenarioResponse' }
+        notes:
+          type: array
+          items: { $ref: '#/components/schemas/NoteResponse' }
+        decision:
+          allOf:
+            - $ref: '#/components/schemas/DecisionResponse'
+          nullable: true
+
+    CaseListItemResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        applicationNumber: { type: string }
+        customerName: { type: string }
+        accountNumber: { type: string }
+        status: { $ref: '#/components/schemas/CaseStatus' }
+        priority: { $ref: '#/components/schemas/CasePriority' }
+        loanType: { $ref: '#/components/schemas/LoanType' }
+        restructuringType: { $ref: '#/components/schemas/RestructuringType' }
+        remainingBalance: { type: number }
+        requestedInstallment: { type: number, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    CaseStatsResponse:
+      type: object
+      properties:
+        totalOpen: { type: integer, format: int64 }
+        awaitingDecision: { type: integer, format: int64 }
+
+    DecisionResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        decisionType: { $ref: '#/components/schemas/DecisionType' }
+        notes: { type: string, nullable: true }
+        committeeName: { type: string, nullable: true }
+        decidedByName: { type: string }
+        decidedById: { type: integer, format: int64 }
+        requestedInstallment: { type: number }
+        selectedScenarioId: { type: integer, format: int64, nullable: true }
+        decidedAt: { type: string, format: date-time }
+
+    DocumentResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string, example: "Salary Statement" }
+        status: { $ref: '#/components/schemas/DocumentStatus' }
+        fileUrl: { type: string, nullable: true }
+
+    NoteResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        content: { type: string }
+        authorName: { type: string }
+        authorId: { type: integer, format: int64 }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time, nullable: true }
+        edited: { type: boolean }
+
+    RestructuringOrderResponse:
+      type: object
+      properties:
+        requestedInstallment: { type: number }
+        currentTermMonths: { type: integer }
+        requestedTermMonths: { type: integer }
+        restructureType: { type: string }
+        hardshipType: { $ref: '#/components/schemas/HardshipType' }
+        reasonText: { type: string }
+
+    RestructuringScenarioResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        monthlyInstallment: { type: number }
+        loanDurationMonths: { type: integer }
+        loanEndDate: { type: string, format: date }
+        totalInterest: { type: number }
+        totalPayment: { type: number }
+        feasible: { type: boolean }
+        notes: { type: string, nullable: true }
+
+    # ---- History ----
+    HistoryItemResponse:
+      type: object
+      properties:
+        id: { type: integer, format: int64 }
+        applicationNumber: { type: string }
+        customerName: { type: string }
+        accountNumber: { type: string }
+        loanType: { $ref: '#/components/schemas/LoanType' }
+        remainingBalance: { type: number }
+        decisionType: { $ref: '#/components/schemas/DecisionType' }
+        decidedByName: { type: string, nullable: true }
+        committeeName: { type: string, nullable: true }
+        decisionNotes: { type: string, nullable: true }
+        decidedAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+
+    # ---- AI ----
+    AIRequest:
+      type: object
+      properties:
+        id: { type: integer, format: int64, nullable: true }
+        applicationNumber: { type: string, nullable: true }
+        status: { type: string, nullable: true }
+        priority: { type: string, nullable: true }
+        createdAt: { type: string, nullable: true }
+        updatedAt: { type: string, nullable: true }
+        customer: { $ref: '#/components/schemas/CustomerDto' }
+        loan: { $ref: '#/components/schemas/LoanDto' }
+        restructuringRequest: { $ref: '#/components/schemas/RestructuringRequestDto' }
+        documents:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentDto' }
+
+    CustomerDto:
+      type: object
+      properties:
+        id: { type: integer, format: int64, nullable: true }
+        name: { type: string, nullable: true }
+        nationalId: { type: string, nullable: true }
+        birthDate: { type: string, format: date, nullable: true }
+        employer: { type: string, nullable: true }
+        monthlySalary: { type: string, nullable: true }
+        netSalary: { type: string, nullable: true }
+        email: { type: string, nullable: true }
+        phone: { type: string, nullable: true }
+
+    LoanDto:
+      type: object
+      properties:
+        id: { type: integer, format: int64, nullable: true }
+        accountNumber: { type: string, nullable: true }
+        loanType: { $ref: '#/components/schemas/LoanType' }
+        originalAmount: { type: string, nullable: true }
+        remainingBalance: { type: string, nullable: true }
+        currentInstallment: { type: string, nullable: true }
+        interestRate: { type: string, nullable: true }
+        termMonths: { type: integer, nullable: true }
+        loanStartDate: { type: string, format: date, nullable: true }
+        loanMaturityDate: { type: string, format: date, nullable: true }
+        loanStatus: { $ref: '#/components/schemas/LoanStatus' }
+
+    DocumentDto:
+      type: object
+      properties:
+        type: { type: string, nullable: true }
+        file: { type: string, nullable: true }
+
+    RestructuringRequestDto:
+      type: object
+      properties:
+        reason: { type: string, nullable: true }
+        type: { type: string, nullable: true, example: "DECREASE" }
+
+    AIResponse:
+      type: object
+      properties:
+        case_id: { type: integer, format: int64 }
+        application_number: { type: string }
+        status: { type: string }
+        stage1: { $ref: '#/components/schemas/Stage1Dto' }
+        stage2: { $ref: '#/components/schemas/Stage2Dto' }
+        generated_at: { type: string, format: date-time }
+
+    Stage1Dto:
+      type: object
+      properties:
+        statement: { $ref: '#/components/schemas/StatementDto' }
+        validation: { $ref: '#/components/schemas/ValidationDto' }
+
+    StatementDto:
+      type: object
+      properties:
+        employee_name: { type: string, nullable: true }
+        net_salary: { type: number, nullable: true }
+        payment_date: { type: string, format: date, nullable: true }
+        raw_extraction: { type: object, additionalProperties: true }
+
+    ValidationDto:
+      type: object
+      properties:
+        passed: { type: boolean }
+        issues: { type: array, items: { type: string } }
+
+    Stage2Dto:
+      type: object
+      properties:
+        scenarios:
+          type: array
+          items: { $ref: '#/components/schemas/ScenarioDto' }
+        priority: { $ref: '#/components/schemas/PriorityDto' }
+
+    ScenarioDto:
+      type: object
+      properties:
+        name: { type: string }
+        monthly_installment: { type: number }
+        loan_duration_months: { type: integer }
+        loan_end_date: { type: string, format: date }
+        total_interest: { type: number }
+        total_payment: { type: number }
+        feasible: { type: boolean }
+        notes: { type: string, nullable: true }
+
+    PriorityDto:
+      type: object
+      properties:
+        level: { type: string }
+        votes:
+          type: array
+          items: { $ref: '#/components/schemas/VoteDto' }
+
+    VoteDto:
+      type: object
+      properties:
+        rule_name: { type: string }
+        level: { type: string }
+        matched: { type: array, items: { type: string } }
+        detail: { type: string }
+
+    # ---- Mobile ----
+    RequestRestructureRequest:
+      type: object
+      required: [loanId, restructuringType, reasonOfRestructure]
+      properties:
+        loanId: { type: integer, format: int64 }
+        restructuringType: { type: string, example: "Easy Pay" }
+        reasonOfRestructure: { type: string }
+
+    CancelRestructureRequest:
+      type: object
+      required: [requestId]
+      properties:
+        requestId: { type: string, example: "LR-2026-000031" }
+
+    AdditionalInformationRequest:
+      type: object
+      required: [requestId]
+      properties:
+        requestId: { type: string, example: "LR-2026-000031" }
+
+    HomeDashboardResponse:
+      type: object
+      properties:
+        customerName: { type: string }
+        greeting: { type: string }
+        dateLabel: { type: string }
+        totalBalance: { type: number }
+        availableBalance: { type: number }
+        monthlySpending: { type: number }
+        currency: { type: string, example: "JOD" }
+        accounts:
+          type: array
+          items: { $ref: '#/components/schemas/AccountResponse' }
+
+    AccountResponse:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        maskedNumber: { type: string }
+        balance: { type: number }
+        currency: { type: string }
+        type: { type: string, enum: [current, savings] }
+
+    LoanDetailsResponse:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        status: { type: string, enum: [eligible_for_restructuring, under_review, not_eligible] }
+        remainingBalance: { type: number }
+        originalLoanAmount: { type: number }
+        interestRate: { type: number }
+        monthlyPayment: { type: number }
+        remainingTermMonths: { type: integer }
+        nextPaymentDate: { type: string, format: date }
+        loanStartDate: { type: string, format: date, nullable: true }
+        currency: { type: string }
+
+    RequestRestructureResponse:
+      type: object
+      properties:
+        requestId: { type: string }
+        status: { type: string }
+        submittedAt: { type: string, format: date-time }
+        estimatedReviewTime: { type: string }
+        nextStepMessage: { type: string }
+
+    TrackRequestResponse:
+      type: object
+      properties:
+        loanName: { type: string }
+        applicationStatus: { type: string, enum: [submitted, under_review, additional_information_required, approved, rejected, cancelled] }
+        applicationReference: { type: string }
+        submittedDate: { type: string, format: date }
+        estimatedCompletion: { type: string, nullable: true }
+        timeline:
+          type: array
+          items: { $ref: '#/components/schemas/TimelineStepResponse' }
+        latestUpdate: { $ref: '#/components/schemas/LatestUpdateResponse' }
+        whatsNext: { type: array, items: { type: string } }
+
+    TimelineStepResponse:
+      type: object
+      properties:
+        title: { type: string }
+        status: { type: string, enum: [completed, current, upcoming] }
+        date: { type: string, format: date, nullable: true }
+        description: { type: string, nullable: true }
+
+    LatestUpdateResponse:
+      type: object
+      properties:
+        message: { type: string }
+        lastUpdatedAt: { type: string, format: date-time, nullable: true }
+
+    CancelRestructureResponse:
+      type: object
+      properties:
+        applicationReference: { type: string }
+        status: { type: string, example: "cancelled" }
+        cancellationDate: { type: string, format: date }
+
+    AdditionalInformationResponse:
+      type: object
+      properties:
+        requestId: { type: string }
+        status: { type: string, example: "under_review" }
+
+    RestructureResultResponse:
+      type: object
+      properties:
+        requestId: { type: string }
+        status: { type: string, enum: [approved, rejected] }
+        decidedAt: { type: string, format: date-time }
+        approvedTerms:
+          allOf: [{ $ref: '#/components/schemas/ApprovedTermsResponse' }]
+          nullable: true
+        rejection:
+          allOf: [{ $ref: '#/components/schemas/RejectionResponse' }]
+          nullable: true
+
+    ApprovedTermsResponse:
+      type: object
+      properties:
+        monthlyPayment: { type: number }
+        interestRate: { type: number }
+        remainingTermMonths: { type: integer }
+        effectiveDate: { type: string, format: date }
+        currency: { type: string }
+
+    RejectionResponse:
+      type: object
+      properties:
+        reason: { type: string }

@@ -17,7 +17,7 @@ export default function CaseDetailHeader({ detail, onBack }) {
       </div>
       <p className="mt-1.5 text-sm text-text-secondary">
         {detail.applicationNumber} &nbsp;·&nbsp; Submitted {formatDate(detail.createdAt)} &nbsp;·&nbsp; Officer:{' '}
-        {detail.assignedOfficerName}
+        {detail.assignedOfficerName ?? 'Unassigned'}
       </p>
     </div>
   );

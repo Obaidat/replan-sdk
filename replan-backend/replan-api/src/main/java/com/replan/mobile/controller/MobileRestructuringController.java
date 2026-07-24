@@ -32,7 +32,7 @@ public class MobileRestructuringController {
     @Operation(summary = "Submit a new loan restructuring request")
     public ResponseEntity<RequestRestructureResponse> requestRestructure(
             @Valid @RequestBody RequestRestructureRequest request,
-            @RequestHeader(value = "X-Customer-Id", required = false) String customerIdHeader) {
+            @RequestHeader(value = "X-Customer-Id", required = false) String customerIdHeader) throws Exception {
         var customer = authContext.requireCustomer(customerIdHeader);
         return ResponseEntity.ok(restructuringService.submitRequest(customer, request));
     }

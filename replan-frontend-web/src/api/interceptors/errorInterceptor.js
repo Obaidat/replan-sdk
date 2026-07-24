@@ -12,10 +12,14 @@ import { StorageKeys } from '../../constants/storageKeys';
 import { ApiEndpoints } from '../../constants/apiEndpoints';
 import { useAuthStore } from '../../store/authStore';
 
+// com.replan.common.GlobalExceptionHandler always shapes error bodies as
+// {"error": "..."} (plus a "fields" map for validation errors) — never
+// "message" — so every handler's text (404s, validation, bad credentials,
+// AI/service failures) is read from `error`.
 function extractMessage(error) {
   const data = error.response?.data;
-  if (data && typeof data === 'object' && typeof data.message === 'string') {
-    return data.message;
+  if (data && typeof data === 'object' && typeof data.error === 'string') {
+    return data.error;
   }
   return null;
 }

@@ -17,10 +17,9 @@ import java.util.Optional;
 
 public interface LoanCaseRepository extends JpaRepository<LoanCase, Long> {
 
-    // Mobile: is there already an open restructuring case/request against
-    // this loan? Drives GET /loans/details/{id}'s eligibility status and
-    // POST /requestRestructure's 409 check.
-    boolean existsByLoanIdAndStatusIn(Long loanId, List<CaseStatus> statuses);
+    // One-time legacy backfill only (loan.status is now the source of truth
+    // going forward) — see LoanStatusBackfillRunner.
+    Optional<LoanCase> findFirstByLoanIdOrderByCreatedAtDescIdDesc(Long loanId);
 
     // Mobile: a customer's self-service "restructuring request" is a
     // LoanCase, and its human-readable reference (applicationNumber) is

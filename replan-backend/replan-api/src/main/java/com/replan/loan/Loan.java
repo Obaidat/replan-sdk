@@ -46,16 +46,22 @@ public class Loan {
     @Column(name = "term_months", nullable = false)
     private Integer termMonths;
 
+    // Restructuring-eligibility status, persisted (not derived at read time)
+    // — kept in sync with the restructuring workflow by LoanEligibilityService
+    // whenever a case is created or reaches a final decision. Left nullable
+    // at the DB level (never null in practice, see LoanStatusBackfillRunner)
+    // because ddl-auto=update adds new columns as NOT NULL verbatim, which
+    // fails outright against a table that already has rows.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", length = 30)
+    @Builder.Default
+    private LoanStatus status = LoanStatus.eligible_for_restructuring;
+
     @Column(name = "start_date")
     private LocalDate startDate;
 
     @Column(name = "maturity_date")
     private LocalDate maturityDate;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    @Builder.Default
-    private LoanStatus status = LoanStatus.ACTIVE;
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

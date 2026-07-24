@@ -1,7 +1,5 @@
 package com.replan.config;
 
-import com.replan.cases.service.DocumentUrlService;
-
 import com.replan.ai.model.RestructuringScenario;
 import com.replan.cases.*;
 import com.replan.customer.*;
@@ -151,63 +149,64 @@ public class DataLoader implements CommandLineRunner {
         Loan l1 = loanRepository.save(Loan.builder().customer(c1).accountNumber("LN-2022-001001")
                 .loanType(LoanType.PERSONAL).originalAmount(bd("25000")).remainingBalance(bd("18750"))
                 .currentInstallment(bd("520")).interestRate(bd("8.5")).termMonths(60)
-                .startDate(LocalDate.of(2022, 1, 15)).maturityDate(LocalDate.of(2027, 1, 15)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2022, 1, 15)).maturityDate(LocalDate.of(2027, 1, 15)).build());
+
 
         Loan l2 = loanRepository.save(Loan.builder().customer(c2).accountNumber("LN-2021-002002")
                 .loanType(LoanType.PERSONAL).originalAmount(bd("35000")).remainingBalance(bd("22400"))
                 .currentInstallment(bd("750")).interestRate(bd("9.0")).termMonths(60)
-                .startDate(LocalDate.of(2021, 6, 1)).maturityDate(LocalDate.of(2026, 6, 1)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2021, 6, 1)).maturityDate(LocalDate.of(2026, 6, 1)).build());
 
         Loan l3 = loanRepository.save(Loan.builder().customer(c3).accountNumber("LN-2020-003003")
                 .loanType(LoanType.BUSINESS).originalAmount(bd("150000")).remainingBalance(bd("98000"))
                 .currentInstallment(bd("3200")).interestRate(bd("7.5")).termMonths(60)
-                .startDate(LocalDate.of(2020, 3, 10)).maturityDate(LocalDate.of(2025, 3, 10)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2020, 3, 10)).maturityDate(LocalDate.of(2025, 3, 10)).build());
 
         Loan l4 = loanRepository.save(Loan.builder().customer(c4).accountNumber("LN-2023-004004")
                 .loanType(LoanType.PERSONAL).originalAmount(bd("15000")).remainingBalance(bd("12800"))
                 .currentInstallment(bd("380")).interestRate(bd("8.0")).termMonths(48)
-                .startDate(LocalDate.of(2023, 2, 20)).maturityDate(LocalDate.of(2027, 2, 20)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2023, 2, 20)).maturityDate(LocalDate.of(2027, 2, 20)).build());
 
         Loan l5 = loanRepository.save(Loan.builder().customer(c5).accountNumber("LN-2021-005005")
                 .loanType(LoanType.BUSINESS).originalAmount(bd("80000")).remainingBalance(bd("51000"))
                 .currentInstallment(bd("1850")).interestRate(bd("10.0")).termMonths(60)
-                .startDate(LocalDate.of(2021, 9, 5)).maturityDate(LocalDate.of(2026, 9, 5)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2021, 9, 5)).maturityDate(LocalDate.of(2026, 9, 5)).build());
 
         Loan l6 = loanRepository.save(Loan.builder().customer(c6).accountNumber("LN-2023-006006")
                 .loanType(LoanType.EDUCATION).originalAmount(bd("18000")).remainingBalance(bd("15200"))
                 .currentInstallment(bd("420")).interestRate(bd("6.5")).termMonths(48)
-                .startDate(LocalDate.of(2023, 4, 12)).maturityDate(LocalDate.of(2027, 4, 12)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2023, 4, 12)).maturityDate(LocalDate.of(2027, 4, 12)).build());
 
         Loan l7 = loanRepository.save(Loan.builder().customer(c7).accountNumber("LN-2019-007007")
                 .loanType(LoanType.PERSONAL).originalAmount(bd("50000")).remainingBalance(bd("28000"))
                 .currentInstallment(bd("1100")).interestRate(bd("8.5")).termMonths(60)
-                .startDate(LocalDate.of(2019, 11, 20)).maturityDate(LocalDate.of(2024, 11, 20)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2019, 11, 20)).maturityDate(LocalDate.of(2024, 11, 20)).build());
 
         // History loans
         Loan l8 = loanRepository.save(Loan.builder().customer(c8).accountNumber("LN-2020-008008")
                 .loanType(LoanType.PERSONAL).originalAmount(bd("45000")).remainingBalance(bd("32000"))
                 .currentInstallment(bd("980")).interestRate(bd("9.5")).termMonths(60)
-                .startDate(LocalDate.of(2020, 7, 1)).maturityDate(LocalDate.of(2025, 7, 1)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2020, 7, 1)).maturityDate(LocalDate.of(2025, 7, 1)).build());
 
         Loan l9 = loanRepository.save(Loan.builder().customer(c9).accountNumber("LN-2022-009009")
                 .loanType(LoanType.PERSONAL).originalAmount(bd("30000")).remainingBalance(bd("24500"))
                 .currentInstallment(bd("650")).interestRate(bd("8.0")).termMonths(60)
-                .startDate(LocalDate.of(2022, 3, 15)).maturityDate(LocalDate.of(2027, 3, 15)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2022, 3, 15)).maturityDate(LocalDate.of(2027, 3, 15)).build());
 
         Loan l10 = loanRepository.save(Loan.builder().customer(c10).accountNumber("LN-2021-010010")
                 .loanType(LoanType.BUSINESS).originalAmount(bd("120000")).remainingBalance(bd("78000"))
                 .currentInstallment(bd("2600")).interestRate(bd("7.0")).termMonths(60)
-                .startDate(LocalDate.of(2021, 5, 20)).maturityDate(LocalDate.of(2026, 5, 20)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2021, 5, 20)).maturityDate(LocalDate.of(2026, 5, 20)).build());
 
         Loan l11 = loanRepository.save(Loan.builder().customer(c11).accountNumber("LN-2023-011011")
                 .loanType(LoanType.PERSONAL).originalAmount(bd("20000")).remainingBalance(bd("17500"))
                 .currentInstallment(bd("460")).interestRate(bd("8.5")).termMonths(48)
-                .startDate(LocalDate.of(2023, 1, 8)).maturityDate(LocalDate.of(2027, 1, 8)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2023, 1, 8)).maturityDate(LocalDate.of(2027, 1, 8)).build());
 
         Loan l12 = loanRepository.save(Loan.builder().customer(c12).accountNumber("LN-2020-012012")
                 .loanType(LoanType.BUSINESS).originalAmount(bd("200000")).remainingBalance(bd("145000"))
                 .currentInstallment(bd("4200")).interestRate(bd("7.5")).termMonths(72)
-                .startDate(LocalDate.of(2020, 9, 1)).maturityDate(LocalDate.of(2026, 9, 1)).status(LoanStatus.ACTIVE).build());
+                .startDate(LocalDate.of(2020, 9, 1)).maturityDate(LocalDate.of(2026, 9, 1)).build());
 
         // ── Mobile: bank accounts + monthly spending (Home dashboard) ────────────
         // Only the 7 "active" customers get seeded accounts — plenty to
@@ -321,22 +320,22 @@ public class DataLoader implements CommandLineRunner {
         addNotes(case6, dana, null, List.of("All documents under review."));
         caseRepository.save(case6);
 
-        LoanCase case7 = buildCase("APP-2024-0007", c7, l7, sara, CaseStatus.UNDER_REVIEW, CasePriority.MEDIUM,
-                RestructuringType.EASY_PAY);
-        addRestructuringOrder(case7, bd("750"), 36, 48, "Term extension", HardshipType.OTHER,
-                "I am approaching retirement and my income will be reduced significantly. I need to extend the remaining loan term to keep installments manageable on a pension.");
-        addStandardDocuments(case7, DocumentStatus.VERIFIED, DocumentStatus.VERIFIED, DocumentStatus.VERIFIED);
-        addRestructuringScenarios(case7, List.of(
-                scenario("Extended Term", bd("520.00"), 60, bd("31200.00"),
-                        "Lowers the monthly installment the most by extending the repayment term.", false),
-                scenario("Balanced Restructure", bd("750.00"), 48, bd("36000.00"),
-                        "Balances a manageable installment with a moderate term extension.", true),
-                scenario("Fast Payoff", bd("980.00"), 30, bd("29400.00"),
-                        "Clears the balance fastest at a higher monthly installment.", false)));
-        addNotes(case7, sara, omar,
-                List.of("Senior customer, long relationship. High likelihood of approval.",
-                        "Confirmed pension documentation is authentic."));
-        caseRepository.save(case7);
+//        LoanCase case7 = buildCase("APP-2024-0007", c7, l7, sara, CaseStatus.UNDER_REVIEW, CasePriority.MEDIUM,
+//                RestructuringType.EASY_PAY);
+//        addRestructuringOrder(case7, bd("750"), 36, 48, "Term extension", HardshipType.OTHER,
+//                "I am approaching retirement and my income will be reduced significantly. I need to extend the remaining loan term to keep installments manageable on a pension.");
+//        addStandardDocuments(case7, DocumentStatus.VERIFIED, DocumentStatus.VERIFIED, DocumentStatus.VERIFIED);
+//        addRestructuringScenarios(case7, List.of(
+//                scenario("Extended Term", bd("520.00"), 60, bd("31200.00"),
+//                        "Lowers the monthly installment the most by extending the repayment term.", false),
+//                scenario("Balanced Restructure", bd("750.00"), 48, bd("36000.00"),
+//                        "Balances a manageable installment with a moderate term extension.", true),
+//                scenario("Fast Payoff", bd("980.00"), 30, bd("29400.00"),
+//                        "Clears the balance fastest at a higher monthly installment.", false)));
+//        addNotes(case7, sara, omar,
+//                List.of("Senior customer, long relationship. High likelihood of approval.",
+//                        "Confirmed pension documentation is authentic."));
+//        caseRepository.save(case7);
 
         // ── History Cases (5) ──────────────────────────────────────────────────
         LoanCase hcase1 = buildCase("APP-2023-0088", c8, l8, sara, CaseStatus.REJECTED, CasePriority.HIGH,
@@ -444,6 +443,9 @@ public class DataLoader implements CommandLineRunner {
 
     private LoanCase buildCase(String appNum, Customer customer, Loan loan, Employee officer,
                                 CaseStatus status, CasePriority priority, RestructuringType restructuringType) {
+        loan.setStatus(LoanStatus.from(status));
+        loanRepository.save(loan);
+
         LoanCase c = LoanCase.builder()
                 .applicationNumber(appNum)
                 .customer(customer)

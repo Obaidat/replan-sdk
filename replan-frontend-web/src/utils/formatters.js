@@ -4,11 +4,14 @@
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 export function formatDate(date) {
+  if (date == null) return '—';
   const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return '—';
   return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
 export function formatCurrency(amount) {
+  if (amount == null || Number.isNaN(Number(amount))) return '—';
   const digits = Math.round(amount).toString();
   let result = '';
   for (let i = 0; i < digits.length; i++) {

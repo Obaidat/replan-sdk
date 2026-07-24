@@ -27,5 +27,6 @@ public record LoanDto(
         LocalDate loanStartDate,
         @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
         LocalDate loanMaturityDate,
-        LoanStatus loanStatus) {
+        String loanStatus
+) {
 }

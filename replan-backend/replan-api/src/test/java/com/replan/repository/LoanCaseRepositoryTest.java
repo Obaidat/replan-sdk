@@ -5,7 +5,6 @@ import com.replan.loan.Loan;
 import com.replan.cases.LoanCase;
 import com.replan.cases.enums.CasePriority;
 import com.replan.cases.enums.CaseStatus;
-import com.replan.loan.enums.LoanStatus;
 import com.replan.loan.enums.LoanType;
 import com.replan.cases.repository.LoanCaseRepository;
 import org.junit.jupiter.api.Test;
@@ -46,7 +45,7 @@ class LoanCaseRepositoryTest {
                 .customer(c).accountNumber(accountNumber).loanType(LoanType.PERSONAL)
                 .originalAmount(new BigDecimal("10000")).remainingBalance(new BigDecimal("8000"))
                 .currentInstallment(new BigDecimal("200")).interestRate(new BigDecimal("8.0"))
-                .termMonths(48).status(LoanStatus.ACTIVE).build());
+                .termMonths(48).build());
     }
 
     private LoanCase loanCase(String appNumber, Customer c, Loan l, CaseStatus status, CasePriority priority) {

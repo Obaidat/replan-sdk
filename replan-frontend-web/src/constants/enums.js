@@ -8,11 +8,16 @@ export const DecisionType = {
   NEED_MORE_INFORMATION: 'NEED_MORE_INFORMATION',
 };
 
-// A case only ever lives in one of these two states while it's part of the
-// active Cases pipeline. Once a committee decision is APPROVED or REJECTED,
-// the case leaves the Cases list entirely (see mockCasesService.submitDecision),
-// so CaseStatus never needs to represent a terminal outcome.
+// A case only ever lives in one of these three states while it's part of
+// the active Cases pipeline (GET /cases / GET /cases/{id} only ever return
+// cases in com.replan.cases.enums.CaseStatus.ACTIVE: SUBMITTED,
+// UNDER_REVIEW, NEED_MORE_INFORMATION). SUBMITTED is a customer
+// self-service request (mobile) not yet picked up by a committee member.
+// Once a committee decision is APPROVED or REJECTED, the case leaves the
+// Cases list entirely, so CaseStatus never needs to represent a terminal
+// outcome here.
 export const CaseStatus = {
+  SUBMITTED: 'SUBMITTED',
   UNDER_REVIEW: 'UNDER_REVIEW',
   NEED_MORE_INFORMATION: 'NEED_MORE_INFORMATION',
 };

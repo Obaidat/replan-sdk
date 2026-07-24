@@ -39,9 +39,12 @@ export default function HistoryRow({ item, expanded, onToggle, onCancelDecision,
           <DecisionChip decisionType={item.decisionType} />
         </div>
         <div className="flex-[2] text-sm text-text-primary">{formatDate(item.decidedAt)}</div>
-        <div className="flex-[2] text-sm text-text-primary">{item.decidedByName}</div>
-        <div className="flex-[2] text-sm text-text-primary">{item.committeeName}</div>
-        <div className="flex-[3] truncate text-sm text-text-primary">{item.decisionNotes}</div>
+        <div className="flex-[2] text-sm text-text-primary">{item.decidedByName ?? '—'}</div>
+        {/* committeeName is only set when the deciding officer is a
+            COMMITTEE_HEAD (see CaseService#deriveCommitteeName) — null
+            otherwise. */}
+        <div className="flex-[2] text-sm text-text-primary">{item.committeeName ?? '—'}</div>
+        <div className="flex-[3] truncate text-sm text-text-primary">{item.decisionNotes || '—'}</div>
         <div className="w-[132px] shrink-0">
           <button
             onClick={(e) => {
@@ -64,7 +67,7 @@ export default function HistoryRow({ item, expanded, onToggle, onCancelDecision,
       {expanded && (
         <div className="flex items-start gap-6 bg-background px-4 py-4">
           <div className="flex-[2]">
-            <Detail label="Committee Note" value={item.decisionNotes} />
+            <Detail label="Committee Note" value={item.decisionNotes || '—'} />
           </div>
           <div className="flex-1">
             <Detail label="Account" value={`Acct ${item.accountNumber} · ${LOAN_TYPE_LABEL[item.loanType]}`} />
