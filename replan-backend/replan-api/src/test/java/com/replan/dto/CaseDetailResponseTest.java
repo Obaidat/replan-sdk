@@ -1,13 +1,19 @@
 package com.replan.dto;
 
-import com.replan.web.dto.response.CaseDetailResponse;
-import com.replan.web.dto.response.CaseListItemResponse;
-import com.replan.web.dto.response.DecisionResponse;
-import com.replan.web.dto.response.DocumentResponse;
-import com.replan.web.dto.response.RestructuringOrderResponse;
+import com.replan.cases.dto.response.CaseDetailResponse;
+import com.replan.cases.dto.response.CaseListItemResponse;
+import com.replan.cases.dto.response.DecisionResponse;
+import com.replan.cases.dto.response.DocumentResponse;
+import com.replan.cases.dto.response.RestructuringOrderResponse;
 import com.replan.ai.dto.response.RestructuringScenarioResponse;
-import com.replan.web.model.*;
-import com.replan.web.model.enums.*;
+import com.replan.cases.*;
+import com.replan.customer.*;
+import com.replan.loan.*;
+import com.replan.employee.*;
+import com.replan.cases.enums.*;
+import com.replan.customer.enums.*;
+import com.replan.loan.enums.*;
+import com.replan.employee.enums.*;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;

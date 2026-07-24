@@ -4,6 +4,7 @@
 // filtering/sorting/pagination logic lives in a component; every request
 // goes through apiCasesService via a CasesQuery. Mirrors Flutter's
 // features/cases/controllers/cases_controller.dart.
+import { useMemo } from 'react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { apiCasesService } from '../services/apiCasesService';
 import { createCasesQuery } from '../models/casesQuery';
@@ -11,8 +12,16 @@ import { CaseStatus } from '../../../constants/enums';
 
 export const CASES_PAGE_SIZE = 7;
 
-export function useCases(filters) {
-  const query = createCasesQuery({ ...filters, pageSize: CASES_PAGE_SIZE });
+export function useCases({ search, status, sortBy, sortDescending, page }) {
+  // Rebuilt only when a filter actually changes, rather than on every
+  // render of the page. React Query hashes the key either way, so this is
+  // not about avoiding refetches — it keeps the query object (and the
+  // queryFn closure over it) referentially stable so the fetch identity
+  // matches the filters one-to-one.
+  const query = useMemo(
+    () => createCasesQuery({ search, status, sortBy, sortDescending, page, pageSize: CASES_PAGE_SIZE }),
+    [search, status, sortBy, sortDescending, page]
+  );
 
   return useQuery({
     queryKey: ['cases', query],

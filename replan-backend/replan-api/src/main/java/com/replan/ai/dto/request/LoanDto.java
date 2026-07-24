@@ -1,8 +1,8 @@
 package com.replan.ai.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.replan.web.model.enums.LoanStatus;
-import com.replan.web.model.enums.LoanType;
+import com.replan.loan.enums.LoanStatus;
+import com.replan.loan.enums.LoanType;
 import lombok.Builder;
 
 import java.math.BigDecimal;

@@ -4,10 +4,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.replan.ai.dto.request.*;
 import com.replan.ai.dto.response.AIResponse;
 import com.replan.ai.service.AIService;
-import com.replan.web.model.enums.LoanStatus;
-import com.replan.web.model.enums.LoanType;
+import com.replan.loan.enums.LoanStatus;
+import com.replan.loan.enums.LoanType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -15,8 +16,12 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+// Fires a live smoke-test call to the AI service on every boot with
+// hardcoded test data — useful for local dev, but must never run against a
+// real deployment (see application-prod.properties: SPRING_PROFILES_ACTIVE=prod).
 @Component
 @RequiredArgsConstructor
+@Profile("!prod")
 public class AITestRunner implements CommandLineRunner {
 
     private final AIService aiService;

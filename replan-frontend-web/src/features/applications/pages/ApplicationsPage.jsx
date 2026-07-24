@@ -18,8 +18,9 @@ export default function ApplicationsPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState(null);
-  const [sortBy, setSortBy] = useState(CasesSortBy.PRIORITY);
-  const [sortDescending, setSortDescending] = useState(true);
+  // One piece of state, so choosing a sort is a single re-render instead
+  // of one per setState.
+  const [sort, setSort] = useState({ by: CasesSortBy.PRIORITY, descending: true });
   const [page, setPage] = useState(1);
 
   const debounceRef = useRef(null);
@@ -37,15 +38,16 @@ export default function ApplicationsPage() {
   const { data, isLoading, isError, error, refetch } = useCases({
     search: debouncedSearch || undefined,
     status: statusFilter ?? undefined,
-    sortBy,
-    sortDescending,
+    sortBy: sort.by,
+    sortDescending: sort.descending,
     page,
   });
   const { data: counts } = useCasesFilterCounts();
 
   const handleSortChange = (value) => {
-    setSortDescending((prev) => (sortBy === value ? !prev : true));
-    setSortBy(value);
+    setSort((prev) => ({ by: value, descending: prev.by === value ? !prev.descending : true }));
+    // Page 3 of the old ordering is meaningless under the new one.
+    setPage(1);
   };
 
   return (
@@ -67,7 +69,7 @@ export default function ApplicationsPage() {
             }}
           />
         </div>
-        <CasesSortDropdown value={sortBy} onChange={handleSortChange} />
+        <CasesSortDropdown value={sort.by} onChange={handleSortChange} />
       </div>
       <div className="h-5" />
       <ApplicationsTable

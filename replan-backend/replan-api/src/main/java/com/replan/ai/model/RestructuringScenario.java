@@ -1,6 +1,6 @@
 package com.replan.ai.model;
 
-import com.replan.web.model.LoanCase;
+import com.replan.cases.LoanCase;
 import jakarta.persistence.*;
 import lombok.*;
 

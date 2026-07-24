@@ -2,14 +2,23 @@ package com.replan.service;
 
 import com.replan.ai.model.RestructuringScenario;
 import com.replan.ai.repository.RestructuringScenarioRepository;
-import com.replan.web.dto.request.DecisionRequest;
-import com.replan.web.dto.response.DecisionResponse;
-import com.replan.web.exception.ResourceNotFoundException;
-import com.replan.web.model.*;
-import com.replan.web.model.enums.*;
-import com.replan.web.repository.*;
-import com.replan.web.service.CaseService;
-import com.replan.web.service.DocumentUrlService;
+import com.replan.cases.dto.request.DecisionRequest;
+import com.replan.cases.dto.response.DecisionResponse;
+import com.replan.common.ResourceNotFoundException;
+import com.replan.cases.*;
+import com.replan.customer.*;
+import com.replan.loan.*;
+import com.replan.employee.*;
+import com.replan.cases.enums.*;
+import com.replan.customer.enums.*;
+import com.replan.loan.enums.*;
+import com.replan.employee.enums.*;
+import com.replan.cases.repository.*;
+import com.replan.customer.repository.*;
+import com.replan.loan.repository.*;
+import com.replan.employee.repository.*;
+import com.replan.cases.service.CaseService;
+import com.replan.cases.service.DocumentUrlService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -66,11 +75,11 @@ class CaseServiceTest {
         loanCase.setRestructuringOrder(order);
 
         scenario1 = RestructuringScenario.builder().id(101L).loanCase(loanCase).name("Extended Term")
-                .monthlyInstallment(new BigDecimal("200.00")).termMonths(96)
-                .totalRepayment(new BigDecimal("19200.00")).recommended(false).build();
+                .monthlyInstallment(new BigDecimal("200.00")).loanDurationMonths(96)
+                .totalPayment(new BigDecimal("19200.00")).feasible(false).build();
         scenario2 = RestructuringScenario.builder().id(102L).loanCase(loanCase).name("Balanced")
-                .monthlyInstallment(new BigDecimal("300.00")).termMonths(72)
-                .totalRepayment(new BigDecimal("21600.00")).recommended(true).build();
+                .monthlyInstallment(new BigDecimal("300.00")).loanDurationMonths(72)
+                .totalPayment(new BigDecimal("21600.00")).feasible(true).build();
         loanCase.setRestructuringScenarios(List.of(scenario1, scenario2));
     }
 

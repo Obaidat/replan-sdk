@@ -1,6 +1,7 @@
 // Contract for the Cases/Case Details/History domain (GET /cases,
 // GET /cases/{id}, PATCH /cases/{id}, POST /cases/{id}/decision,
-// POST /cases/{id}/notes, GET /history). Hooks across the applications,
+// DELETE /cases/{id}/decision, GET/POST /cases/{id}/notes,
+// PUT/DELETE /cases/{id}/notes/{noteId}, GET /history). Hooks across the applications,
 // case-details and history features all depend on this shape only, never
 // on a concrete implementation — mirrors Flutter's
 // features/cases/repositories/cases_repository.dart.

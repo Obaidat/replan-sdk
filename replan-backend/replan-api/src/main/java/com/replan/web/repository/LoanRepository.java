@@ -1,7 +1,0 @@
-package com.replan.web.repository;
-
-import com.replan.web.model.Loan;
-import org.springframework.data.jpa.repository.JpaRepository;
-
-public interface LoanRepository extends JpaRepository<Loan, Long> {
-}

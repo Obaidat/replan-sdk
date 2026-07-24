@@ -2,9 +2,6 @@ package com.replan.ai.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import lombok.Builder;
 
 import java.time.LocalDateTime;
@@ -15,9 +12,6 @@ import java.util.List;
 @Builder
 @JsonInclude(JsonInclude.Include.ALWAYS)
 public record AIRequest(
-
-        @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY)
         Long id,
         String applicationNumber,
         String status,

@@ -5,7 +5,7 @@
 // used to extend CasesRepository rather than add a separate
 // HistoryRepository. Mirrors Flutter's
 // features/history/controllers/history_controller.dart.
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { apiCasesService } from '../../applications/services/apiCasesService';
 import { DecisionType, HistoryDateRange, HistorySortBy } from '../../../constants/enums';
 
@@ -45,6 +45,26 @@ export function useHistoryFilterCounts(dateRange) {
         ),
       ]);
       return { all: all.total, approved: approved.total, rejected: rejected.total };
+    },
+  });
+}
+
+// Undoing a decision moves a case out of History and back into the active
+// Cases pipeline, so both feature's lists (and their filter-chip counts)
+// are invalidated — the affected tables refresh in place, with no page
+// reload.
+export function useCancelDecision() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (caseId) => apiCasesService.cancelDecision(caseId),
+    onSuccess: (_data, caseId) => {
+      queryClient.invalidateQueries({ queryKey: ['history'] });
+      queryClient.invalidateQueries({ queryKey: ['history-filter-counts'] });
+      queryClient.invalidateQueries({ queryKey: ['cases'] });
+      queryClient.invalidateQueries({ queryKey: ['cases-filter-counts'] });
+      queryClient.invalidateQueries({ queryKey: ['case', caseId] });
+      queryClient.invalidateQueries({ queryKey: ['case-notes', caseId] });
     },
   });
 }

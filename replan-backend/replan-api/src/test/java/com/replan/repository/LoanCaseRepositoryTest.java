@@ -1,13 +1,13 @@
 package com.replan.repository;
 
-import com.replan.web.model.Customer;
-import com.replan.web.model.Loan;
-import com.replan.web.model.LoanCase;
-import com.replan.web.model.enums.CasePriority;
-import com.replan.web.model.enums.CaseStatus;
-import com.replan.web.model.enums.LoanStatus;
-import com.replan.web.model.enums.LoanType;
-import com.replan.web.repository.LoanCaseRepository;
+import com.replan.customer.Customer;
+import com.replan.loan.Loan;
+import com.replan.cases.LoanCase;
+import com.replan.cases.enums.CasePriority;
+import com.replan.cases.enums.CaseStatus;
+import com.replan.loan.enums.LoanStatus;
+import com.replan.loan.enums.LoanType;
+import com.replan.cases.repository.LoanCaseRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;

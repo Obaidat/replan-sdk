@@ -14,6 +14,7 @@ export const ApiEndpoints = {
   caseById: (id) => `/cases/${id}`,
   caseDecision: (id) => `/cases/${id}/decision`,
   caseNotes: (id) => `/cases/${id}/notes`,
+  caseNoteById: (id, noteId) => `/cases/${id}/notes/${noteId}`,
 
   // History
   history: '/history',

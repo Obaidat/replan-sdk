@@ -32,9 +32,28 @@ export const apiCasesService = {
     return data;
   },
 
+  async cancelDecision(id) {
+    const { data } = await apiClient.delete(ApiEndpoints.caseDecision(id));
+    return data;
+  },
+
+  async getNotes(id) {
+    const { data } = await apiClient.get(ApiEndpoints.caseNotes(id));
+    return data;
+  },
+
   async addNote(id, payload) {
     const { data } = await apiClient.post(ApiEndpoints.caseNotes(id), payload);
     return data;
+  },
+
+  async updateNote(id, noteId, payload) {
+    const { data } = await apiClient.put(ApiEndpoints.caseNoteById(id, noteId), payload);
+    return data;
+  },
+
+  async deleteNote(id, noteId) {
+    await apiClient.delete(ApiEndpoints.caseNoteById(id, noteId));
   },
 
   async getHistory(query) {

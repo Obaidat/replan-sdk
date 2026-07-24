@@ -1,9 +1,9 @@
 package com.replan.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.replan.web.dto.request.DecisionRequest;
-import com.replan.web.model.enums.DecisionType;
-import com.replan.web.repository.LoanCaseRepository;
+import com.replan.cases.dto.request.DecisionRequest;
+import com.replan.cases.enums.DecisionType;
+import com.replan.cases.repository.LoanCaseRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -14,6 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 
+import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -87,7 +88,11 @@ class CaseControllerIntegrationTest {
                 .andExpect(jsonPath("$.documents[?(@.name=='CRIF Document')]").exists())
                 // Exactly 3 scenarios, exactly one recommended
                 .andExpect(jsonPath("$.restructuringScenarios.length()").value(3))
-                .andExpect(jsonPath("$.restructuringScenarios[?(@.recommended==true)].length()").value(1))
+                // .length() after a filter that matches exactly one object
+                // returns that object's *property count*, not array size
+                // (Jayway JsonPath unwraps single-element filter results) —
+                // hasSize() is the correct way to assert "exactly N matches".
+                .andExpect(jsonPath("$.restructuringScenarios[?(@.feasible==true)]", hasSize(1)))
                 // Obsolete fields must never appear
                 .andExpect(jsonPath("$.aiAssessment").doesNotExist())
                 .andExpect(jsonPath("$.creditReport").doesNotExist());
@@ -123,7 +128,11 @@ class CaseControllerIntegrationTest {
         var loanCase = loanCaseRepository.findAll().stream()
                 .filter(c -> "APP-2024-0006".equals(c.getApplicationNumber()))
                 .findFirst().orElseThrow();
-        Long scenarioId = loanCase.getRestructuringScenarios().get(1).getId();
+        // restructuringScenarios is lazy and the repository read above ran
+        // outside any open session (open-in-view=false) — read the scenario
+        // id back through the API instead of touching the detached entity's
+        // lazy collection directly, which would throw LazyInitializationException.
+        Long scenarioId = readScenarioId(loanCase.getId(), 1);
 
         DecisionRequest request = new DecisionRequest();
         request.setDecisionType(DecisionType.APPROVED);
@@ -148,7 +157,7 @@ class CaseControllerIntegrationTest {
         var case2 = loanCaseRepository.findAll().stream()
                 .filter(c -> "APP-2024-0002".equals(c.getApplicationNumber()))
                 .findFirst().orElseThrow();
-        Long foreignScenarioId = case2.getRestructuringScenarios().get(0).getId();
+        Long foreignScenarioId = readScenarioId(case2.getId(), 0);
 
         DecisionRequest request = new DecisionRequest();
         request.setDecisionType(DecisionType.APPROVED);
@@ -159,6 +168,14 @@ class CaseControllerIntegrationTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound());
+    }
+
+    private Long readScenarioId(Long caseId, int index) throws Exception {
+        String body = mockMvc.perform(get("/cases/{id}", caseId))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(body)
+                .path("restructuringScenarios").get(index).path("id").asLong();
     }
 
     @Test

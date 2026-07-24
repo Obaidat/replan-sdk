@@ -1,0 +1,15 @@
+node_modules
+dist
+.git
+.gitignore
+.idea
+.vscode
+Dockerfile
+.dockerignore
+*.log
+# .env files are host-local; the image gets VITE_API_BASE_URL as a build arg
+# (see Dockerfile / docker-compose.yml) so a stray .env can't override it.
+.env
+.env.*
+!.env.example
+README.md

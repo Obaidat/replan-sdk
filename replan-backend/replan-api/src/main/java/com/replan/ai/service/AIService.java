@@ -7,8 +7,8 @@ import com.replan.ai.dto.response.ScenarioDto;
 import com.replan.ai.exception.AIException;
 import com.replan.ai.model.RestructuringScenario;
 import com.replan.ai.repository.RestructuringScenarioRepository;
-import com.replan.web.model.LoanCase;
-import com.replan.web.repository.LoanCaseRepository; // adjust package to wherever this lives
+import com.replan.cases.LoanCase;
+import com.replan.cases.repository.LoanCaseRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

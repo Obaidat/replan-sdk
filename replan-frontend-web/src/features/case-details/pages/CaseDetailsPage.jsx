@@ -7,7 +7,14 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AlertCircle, SearchX } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { useCaseDetails, useSubmitDecision } from '../hooks/useCaseDetails';
+import {
+  useAddNote,
+  useCaseDetails,
+  useCaseNotes,
+  useDeleteNote,
+  useSubmitDecision,
+  useUpdateNote,
+} from '../hooks/useCaseDetails';
 import { DecisionType } from '../../../constants/enums';
 import { ROUTES } from '../../../constants/routes';
 import CaseDetailHeader from '../components/CaseDetailHeader';
@@ -15,6 +22,7 @@ import CustomerInformationCard from '../components/CustomerInformationCard';
 import LoanInformationCard from '../components/LoanInformationCard';
 import DocumentsCard from '../components/DocumentsCard';
 import RestructuringScenariosCard from '../components/RestructuringScenariosCard';
+import CaseNotesCard from '../components/CaseNotesCard';
 import DecisionPanel from '../components/DecisionPanel';
 
 function validateRequestedInstallment(value) {
@@ -33,6 +41,10 @@ export default function CaseDetailsPage() {
 
   const { data: detail, isLoading, isError, error, refetch } = useCaseDetails(caseId);
   const submitDecision = useSubmitDecision(caseId);
+  const notesQuery = useCaseNotes(caseId);
+  const addNote = useAddNote(caseId);
+  const updateNote = useUpdateNote(caseId);
+  const deleteNote = useDeleteNote(caseId);
 
   const [requestedInstallment, setRequestedInstallment] = useState('');
   const [requestedInstallmentError, setRequestedInstallmentError] = useState(null);
@@ -70,8 +82,35 @@ export default function CaseDetailsPage() {
         notes: comment.trim() || undefined,
       });
       setComment('');
+      // Only after the backend has confirmed the decision — a failed
+      // request leaves the committee member on the case.
+      navigate(ROUTES.history);
     } catch (err) {
       toast.error(err?.message ?? 'Something went wrong. Please try again.');
+    }
+  };
+
+  const handleAddNote = async (content) => {
+    try {
+      await addNote.mutateAsync(content);
+    } catch (err) {
+      toast.error(err?.message ?? 'Could not add the note. Please try again.');
+    }
+  };
+
+  const handleUpdateNote = async (noteId, content) => {
+    try {
+      await updateNote.mutateAsync({ noteId, content });
+    } catch (err) {
+      toast.error(err?.message ?? 'Could not save the note. Please try again.');
+    }
+  };
+
+  const handleDeleteNote = async (noteId) => {
+    try {
+      await deleteNote.mutateAsync(noteId);
+    } catch (err) {
+      toast.error(err?.message ?? 'Could not delete the note. Please try again.');
     }
   };
 
@@ -121,6 +160,19 @@ export default function CaseDetailsPage() {
         scenarios={detail.restructuringScenarios}
         selectedScenarioId={selectedScenarioId}
         onSelect={setSelectedScenarioId}
+      />
+      <CaseNotesCard
+        notes={notesQuery.data ?? []}
+        isLoading={notesQuery.isLoading}
+        isError={notesQuery.isError}
+        errorMessage={notesQuery.error?.message ?? 'Could not load notes.'}
+        onRetry={notesQuery.refetch}
+        onAdd={handleAddNote}
+        onUpdate={handleUpdateNote}
+        onDelete={handleDeleteNote}
+        isAdding={addNote.isPending}
+        isUpdating={updateNote.isPending}
+        isDeleting={deleteNote.isPending}
       />
       <DecisionPanel
         detail={detail}

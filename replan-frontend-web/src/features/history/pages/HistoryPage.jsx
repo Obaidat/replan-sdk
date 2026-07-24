@@ -3,13 +3,15 @@
 // goes through useHistory -> apiCasesService. Mirrors Flutter's
 // features/history/views/history_view.dart + history_controller.dart.
 import { useEffect, useRef, useState } from 'react';
+import toast from 'react-hot-toast';
 import HistoryHeader from '../components/HistoryHeader';
 import HistorySearchField from '../components/HistorySearchField';
 import HistoryFilterChips from '../components/HistoryFilterChips';
 import HistoryDateRangeDropdown from '../components/HistoryDateRangeDropdown';
 import HistoryTable from '../components/HistoryTable';
 import PaginationWidget from '../../../components/PaginationWidget';
-import { useHistory, useHistoryFilterCounts, HISTORY_PAGE_SIZE } from '../hooks/useHistory';
+import ConfirmDialog from '../../../components/ConfirmDialog';
+import { useHistory, useHistoryFilterCounts, useCancelDecision, HISTORY_PAGE_SIZE } from '../hooks/useHistory';
 import { HistoryDateRange } from '../../../constants/enums';
 
 export default function HistoryPage() {
@@ -18,6 +20,7 @@ export default function HistoryPage() {
   const [dateRange, setDateRange] = useState(HistoryDateRange.LAST_90_DAYS);
   const [page, setPage] = useState(1);
   const [expandedIds, setExpandedIds] = useState(new Set());
+  const [pendingCancel, setPendingCancel] = useState(null);
 
   const debounceRef = useRef(null);
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -38,6 +41,7 @@ export default function HistoryPage() {
     page,
   });
   const { data: counts } = useHistoryFilterCounts(dateRange);
+  const cancelDecision = useCancelDecision();
 
   const toggleExpanded = (id) => {
     setExpandedIds((prev) => {
@@ -46,6 +50,17 @@ export default function HistoryPage() {
       else next.add(id);
       return next;
     });
+  };
+
+  const confirmCancel = async () => {
+    if (!pendingCancel) return;
+    try {
+      await cancelDecision.mutateAsync(pendingCancel.id);
+      toast.success(`${pendingCancel.applicationNumber} is back under review.`);
+      setPendingCancel(null);
+    } catch (err) {
+      toast.error(err?.message ?? 'Could not cancel the decision. Please try again.');
+    }
   };
 
   return (
@@ -84,6 +99,8 @@ export default function HistoryPage() {
         onRetry={refetch}
         expandedIds={expandedIds}
         onToggle={toggleExpanded}
+        onCancelDecision={setPendingCancel}
+        cancellingId={cancelDecision.isPending ? pendingCancel?.id : null}
       />
       <div className="h-4" />
       <PaginationWidget
@@ -92,6 +109,21 @@ export default function HistoryPage() {
         total={data?.total ?? 0}
         totalPages={data?.totalPages ?? 1}
         onPageChange={setPage}
+      />
+      <ConfirmDialog
+        open={pendingCancel !== null}
+        title="Cancel this decision?"
+        message={
+          pendingCancel
+            ? `${pendingCancel.applicationNumber} (${pendingCancel.customerName}) will return to Under Review, ` +
+              'leave History and reappear on the Cases page. The recorded decision will be removed.'
+            : ''
+        }
+        confirmLabel="Cancel Decision"
+        cancelLabel="Keep Decision"
+        isBusy={cancelDecision.isPending}
+        onConfirm={confirmCancel}
+        onCancel={() => setPendingCancel(null)}
       />
     </div>
   );

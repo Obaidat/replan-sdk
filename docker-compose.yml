@@ -21,7 +21,7 @@ services:
 
   api:
     build:
-      context: ./replan-api-updated/replan-api
+      context: ./replan-backend/replan-api
     container_name: replan-api
     restart: unless-stopped
     depends_on:
@@ -45,7 +45,7 @@ services:
 
   web:
     build:
-      context: ./loan-restructuring-web
+      context: ./replan-frontend-web
       args:
         VITE_API_BASE_URL: http://localhost:8081
     container_name: replan-web

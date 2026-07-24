@@ -12,7 +12,17 @@ const HEADERS = [
   [3, 'REASON'],
 ];
 
-export default function HistoryTable({ items, isLoading, isError, errorMessage, onRetry, expandedIds, onToggle }) {
+export default function HistoryTable({
+  items,
+  isLoading,
+  isError,
+  errorMessage,
+  onRetry,
+  expandedIds,
+  onToggle,
+  onCancelDecision,
+  cancellingId,
+}) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
       <div className="flex gap-4 border-b border-divider px-4 py-3">
@@ -21,6 +31,9 @@ export default function HistoryTable({ items, isLoading, isError, errorMessage, 
             {label}
           </div>
         ))}
+        <div className="w-[132px] shrink-0 text-[11px] font-semibold tracking-wide text-text-secondary">
+          ACTIONS
+        </div>
         <div className="w-5 shrink-0" />
       </div>
 
@@ -54,6 +67,8 @@ export default function HistoryTable({ items, isLoading, isError, errorMessage, 
             item={item}
             expanded={expandedIds.has(item.id)}
             onToggle={() => onToggle(item.id)}
+            onCancelDecision={onCancelDecision}
+            isCancelling={cancellingId === item.id}
           />
         ))}
     </div>
