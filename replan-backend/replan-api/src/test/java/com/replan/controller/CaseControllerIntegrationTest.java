@@ -1,9 +1,9 @@
 package com.replan.controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.replan.dto.request.DecisionRequest;
-import com.replan.model.enums.DecisionType;
-import com.replan.repository.LoanCaseRepository;
+import com.replan.web.dto.request.DecisionRequest;
+import com.replan.web.model.enums.DecisionType;
+import com.replan.web.repository.LoanCaseRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

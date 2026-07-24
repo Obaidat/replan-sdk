@@ -1,7 +1,13 @@
 package com.replan.repository;
 
-import com.replan.model.*;
-import com.replan.model.enums.*;
+import com.replan.web.model.Customer;
+import com.replan.web.model.Loan;
+import com.replan.web.model.LoanCase;
+import com.replan.web.model.enums.CasePriority;
+import com.replan.web.model.enums.CaseStatus;
+import com.replan.web.model.enums.LoanStatus;
+import com.replan.web.model.enums.LoanType;
+import com.replan.web.repository.LoanCaseRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
@@ -63,7 +69,7 @@ class LoanCaseRepositoryTest {
 
         Page<LoanCase> result = loanCaseRepository.findActiveCases(
                 List.of(CaseStatus.UNDER_REVIEW, CaseStatus.NEED_MORE_INFORMATION),
-                null, null, null, PageRequest.of(0, 10));
+                null, null, null, "priority", "desc", PageRequest.of(0, 10));
 
         assertThat(result.getContent()).hasSize(2);
         assertThat(result.getContent().get(0).getPriority()).isEqualTo(CasePriority.HIGH);
@@ -83,7 +89,7 @@ class LoanCaseRepositoryTest {
 
         Page<LoanCase> result = loanCaseRepository.findActiveCases(
                 List.of(CaseStatus.UNDER_REVIEW, CaseStatus.NEED_MORE_INFORMATION),
-                "%findable%", null, null, PageRequest.of(0, 10));
+                "%findable%", null, null, "priority", "desc", PageRequest.of(0, 10));
 
         assertThat(result.getContent()).hasSize(1);
         assertThat(result.getContent().get(0).getCustomer().getFullName()).isEqualTo("Findable Person");

@@ -1,11 +1,15 @@
 package com.replan.service;
 
-import com.replan.dto.request.DecisionRequest;
-import com.replan.dto.response.DecisionResponse;
-import com.replan.exception.ResourceNotFoundException;
-import com.replan.model.*;
-import com.replan.model.enums.*;
-import com.replan.repository.*;
+import com.replan.ai.model.RestructuringScenario;
+import com.replan.ai.repository.RestructuringScenarioRepository;
+import com.replan.web.dto.request.DecisionRequest;
+import com.replan.web.dto.response.DecisionResponse;
+import com.replan.web.exception.ResourceNotFoundException;
+import com.replan.web.model.*;
+import com.replan.web.model.enums.*;
+import com.replan.web.repository.*;
+import com.replan.web.service.CaseService;
+import com.replan.web.service.DocumentUrlService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
